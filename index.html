@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katering: Pesanan dan Daftar Kerja Dapur</title>
+<meta name="description" content="Aplikasi internal katering untuk pesanan, menu, dan daftar kerja dapur.">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<section id="masuk" class="masuk" hidden>
+  <h1>Katering</h1>
+  <p class="petunjuk">Khusus staf katering. Masuk dengan nama pengguna dan kata sandi.</p>
+  <form id="f-masuk">
+    <label for="u">Nama pengguna</label><input id="u" autocomplete="username" required>
+    <label for="p">Kata sandi</label><input id="p" type="password" autocomplete="current-password" required>
+    <p id="galat-masuk" role="alert" style="color:var(--darurat);margin:.6rem 0 0"></p>
+    <div class="aksi"><button class="btn" type="submit">Masuk</button></div>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="atas">
+    <h1>Katering</h1>
+    <nav aria-label="Menu utama">
+      <button data-tab="dapur" aria-selected="true">Daftar kerja dapur</button>
+      <button data-tab="pesanan" aria-selected="false">Pesanan baru</button>
+      <button data-tab="menu" aria-selected="false">Menu</button>
+      <button data-tab="riwayat" aria-selected="false">Riwayat pelanggan</button>
+    </nav>
+    <span class="user"><span id="nama-user"></span><button id="keluar">Keluar</button></span>
+  </header>
+  <main>
+    <section id="tab-dapur">
+      <h2>Daftar kerja dapur</h2>
+      <p class="petunjuk">Diurutkan dari tanggal acara terdekat. Pesanan yang sudah dikirim atau batal tidak ditampilkan.</p>
+      <ol id="daftar-dapur" class="dapur"></ol>
+    </section>
+
+    <section id="tab-pesanan" hidden>
+      <form id="f-pesanan" class="panel">
+        <h2>Catat pesanan</h2>
+        <div class="baris-form">
+          <div><label for="nama">Nama pemesan</label><input id="nama" maxlength="100" required></div>
+          <div><label for="hp">Nomor HP</label><input id="hp" inputmode="tel" placeholder="081234567890" required></div>
+          <div><label for="tgl">Tanggal acara</label><input id="tgl" type="date" required></div>
+        </div>
+        <label for="cerita">Cerita acara dari pelanggan (opsional, untuk saran menu)</label>
+        <textarea id="cerita" maxlength="2000" placeholder="mis. Arisan ibu-ibu 20 orang, ada yang alergi udang"></textarea>
+        <div class="aksi" style="margin-top:.5rem"><button class="btn sekunder" type="button" id="btn-ai">Sarankan menu dengan AI</button></div>
+        <p id="ai-info" class="info" hidden role="status"></p>
+        <div id="saran" class="saran"></div>
+        <div class="baris-form">
+          <div><label for="menu">Menu</label><select id="menu" required></select></div>
+          <div><label for="porsi">Jumlah porsi</label><input id="porsi" type="number" min="1" max="100000" required></div>
+        </div>
+        <p id="total" class="petunjuk"></p>
+        <p id="peringatan-alergi" class="warna-peringatan" role="alert" hidden></p>
+        <label for="alamat">Alamat antar</label>
+        <textarea id="alamat" maxlength="500" style="min-height:4rem" required></textarea>
+        <p class="petunjuk">AI hanya memberi saran. Petugas tetap wajib memeriksa alergi sebelum menyimpan pesanan.</p>
+        <div class="aksi"><button class="btn" type="submit">Simpan pesanan</button></div>
+      </form>
+    </section>
+
+    <section id="tab-menu" hidden>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><h2 style="margin:0">Daftar menu</h2><button class="btn" id="btn-menu-baru">Tambah menu</button></div>
+        <p class="petunjuk">Menu tidak dihapus. Menu yang dinonaktifkan tidak bisa dipesan lagi, tetapi pesanan lama tetap terbaca.</p>
+        <div class="gulir"><table><thead><tr><th>Menu</th><th>Kategori</th><th>Harga/porsi</th><th>Alergen</th><th></th></tr></thead><tbody id="tabel-menu"></tbody></table></div>
+      </div>
+      <form id="f-menu" class="panel" hidden>
+        <h2 id="j-menu">Tambah menu</h2>
+        <div class="baris-form">
+          <div><label for="m-nama">Nama menu</label><input id="m-nama" maxlength="100" required></div>
+          <div><label for="m-kat">Kategori</label><select id="m-kat"><option value="nasi_kotak">Nasi kotak</option><option value="prasmanan">Prasmanan</option><option value="kue">Kue</option></select></div>
+          <div><label for="m-harga">Harga per porsi (Rp)</label><input id="m-harga" type="number" min="1000" step="500" required></div>
+        </div>
+        <fieldset style="border:0;padding:0;margin:.8rem 0 0"><legend style="font-weight:600">Bahan penyebab alergi</legend>
+          <div class="cek-alergen"><label><input type="checkbox" value="kacang"> Kacang</label><label><input type="checkbox" value="udang"> Udang</label><label><input type="checkbox" value="telur"> Telur</label><label><input type="checkbox" value="susu"> Susu</label></div></fieldset>
+        <div class="aksi"><button class="btn" type="submit">Simpan menu</button><button class="btn sekunder" type="button" id="batal-menu">Tutup</button></div>
+      </form>
+    </section>
+
+    <section id="tab-riwayat" hidden>
+      <div class="panel">
+        <h2>Riwayat pelanggan</h2>
+        <form id="f-riwayat" class="baris-form" style="align-items:end">
+          <div><label for="r-hp">Nomor HP pemesan</label><input id="r-hp" inputmode="tel" placeholder="081234567890" required></div>
+          <div class="aksi" style="margin:0"><button class="btn" type="submit">Cari</button></div>
+        </form>
+        <div class="gulir" style="margin-top:.8rem"><table id="tabel-riwayat" hidden><thead><tr><th>Tanggal acara</th><th>Menu</th><th>Porsi</th><th>Status</th></tr></thead><tbody id="isi-riwayat"></tbody></table></div>
+        <p id="kosong-riwayat" class="kosong" hidden>Belum ada pesanan dengan nomor ini.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="assets/core.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
