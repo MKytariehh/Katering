@@ -1,4 +1,14 @@
+# Konfigurasi rahasia
 config.local.php
+.env
+.env.*
+!.env.example
+
+# File sementara
 *.log
 Thumbs.db
 .DS_Store
+
+# Dependensi
+vendor/
+node_modules/
